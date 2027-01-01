@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static java.lang.Thread.sleep;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -78,7 +79,7 @@ public class EtcdDiscoveryClientTest {
                     assertNotNull(instances);
                 });
 
-        Thread.sleep(1000 * 1000L);
+        sleep(1000 * 1000L);
     }
 
 }

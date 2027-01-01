@@ -25,6 +25,7 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
+import static java.lang.Thread.sleep;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
@@ -54,6 +55,6 @@ public class EtcdDiscoveryAutoConfigurationTest {
     public void test() throws InterruptedException {
         assertNotNull(etcdDiscoveryClient.getServices());
         etcdDiscoveryClient.getServices().forEach(etcdDiscoveryClient::getInstances);
-        Thread.sleep(1000 * 1000L);
+        sleep(1000 * 1000L);
     }
 }

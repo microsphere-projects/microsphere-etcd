@@ -26,6 +26,10 @@ import org.junit.jupiter.api.Test;
 import java.net.URI;
 import java.util.UUID;
 
+import static java.lang.Thread.sleep;
+import static java.net.URI.create;
+import static java.util.UUID.randomUUID;
+
 /**
  * {@link EtcdServiceRegistry} Test
  *
@@ -54,19 +58,19 @@ public class EtcdServiceRegistryTest {
 
     private static DefaultRegistration createRegistration() {
         DefaultRegistration registration = new DefaultRegistration();
-        registration.setInstanceId(UUID.randomUUID().toString());
+        registration.setInstanceId(randomUUID().toString());
         registration.setServiceId("test-service");
         registration.setHost("127.0.0.1");
         registration.setPort(8080);
-        registration.setUri(URI.create("http://127.0.0.1:8080"));
+        registration.setUri(create("http://127.0.0.1:8080"));
         return registration;
     }
 
     @Test
     public void testRegisterAndDeregister() throws InterruptedException {
         registry.register(registration);
-        Thread.sleep(3000L);
+        sleep(3000L);
         registry.deregister(registration);
-        Thread.sleep(3000L);
+        sleep(3000L);
     }
 }

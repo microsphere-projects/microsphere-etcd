@@ -30,6 +30,8 @@ import java.util.List;
 
 import static io.microsphere.etcd.spring.cloud.client.util.KVClientUtils.resolveServiceId;
 import static io.microsphere.etcd.spring.cloud.client.util.KVClientUtils.toByteSequence;
+import static reactor.core.publisher.Flux.defer;
+import static reactor.core.publisher.Flux.fromIterable;
 
 /**
  * Spring Cloud {@link ReactiveDiscoveryClient} for etcd
@@ -60,16 +62,16 @@ public class EtcdReactiveDiscoveryClient implements ReactiveDiscoveryClient, Dis
 
     @Override
     public Flux<ServiceInstance> getInstances(String serviceId) {
-        return Flux.defer(() -> Flux.fromIterable(serviceInstancesCache.getValue(serviceId)));
+        return defer(() -> fromIterable(serviceInstancesCache.getValue(serviceId)));
     }
 
     @Override
     public Flux<String> getServices() {
         String rootPath = etcdClientProperties.getRootPath();
         ByteSequence key = toByteSequence(rootPath);
-        return Flux.defer(() -> {
+        return defer(() -> {
                     List<KeyValue> keyValues = etcdClientAdapter.getKeyValues(key, true);
-                    return Flux.fromIterable(keyValues);
+                    return fromIterable(keyValues);
                 })
                 .map(KeyValue::getKey)
                 .map(ByteSequence::toString)
