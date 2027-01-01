@@ -21,17 +21,15 @@ import io.etcd.jetcd.ByteSequence;
 import io.etcd.jetcd.Client;
 import io.etcd.jetcd.KeyValue;
 import io.microsphere.etcd.spring.cloud.client.EtcdClientProperties;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static io.microsphere.etcd.spring.cloud.client.util.KVClientUtils.resolveServiceId;
 import static io.microsphere.etcd.spring.cloud.client.util.KVClientUtils.toByteSequence;
+import static java.util.stream.Collectors.toList;
 
 /**
  * Spring Cloud {@link DiscoveryClient} for etcd
@@ -41,8 +39,6 @@ import static io.microsphere.etcd.spring.cloud.client.util.KVClientUtils.toByteS
  * @since 1.0.0
  */
 public class EtcdDiscoveryClient implements DiscoveryClient, DisposableBean {
-
-    private static final Logger logger = LoggerFactory.getLogger(EtcdDiscoveryClient.class);
 
     private final EtcdClientProperties etcdClientProperties;
 
@@ -75,7 +71,7 @@ public class EtcdDiscoveryClient implements DiscoveryClient, DisposableBean {
                 .map(ByteSequence::toString)
                 .map(path -> resolveServiceId(path, rootPath))
                 .distinct()
-                .collect(Collectors.toList());
+                .collect(toList());
     }
 
     @Override

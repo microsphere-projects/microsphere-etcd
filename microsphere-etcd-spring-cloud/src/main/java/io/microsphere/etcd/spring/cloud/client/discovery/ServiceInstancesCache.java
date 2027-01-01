@@ -17,16 +17,12 @@
 package io.microsphere.etcd.spring.cloud.client.discovery;
 
 import io.etcd.jetcd.ByteSequence;
-import io.etcd.jetcd.Client;
 import io.etcd.jetcd.KeyValue;
 import io.etcd.jetcd.Watch;
 import io.etcd.jetcd.watch.WatchEvent;
 import io.etcd.jetcd.watch.WatchResponse;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.cloud.client.ServiceInstance;
-import org.springframework.cloud.client.discovery.DiscoveryClient;
-import org.springframework.util.CollectionUtils;
 
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -34,12 +30,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import java.util.stream.Collectors;
 
 import static io.microsphere.etcd.spring.cloud.client.util.KVClientUtils.buildInstanceId;
 import static io.microsphere.etcd.spring.cloud.client.util.KVClientUtils.buildServicePath;
 import static io.microsphere.etcd.spring.cloud.client.util.KVClientUtils.toByteSequence;
 import static java.util.Collections.unmodifiableList;
+import static java.util.stream.Collectors.toList;
+import static org.slf4j.LoggerFactory.getLogger;
+import static org.springframework.util.CollectionUtils.isEmpty;
 
 /**
  * Cache {@link ServiceInstance} for {@link EtcdDiscoveryClient} and {@link EtcdReactiveDiscoveryClient}
@@ -51,7 +49,7 @@ import static java.util.Collections.unmodifiableList;
  */
 public class ServiceInstancesCache {
 
-    private static final Logger logger = LoggerFactory.getLogger(ServiceInstancesCache.class);
+    private static final Logger logger = getLogger(ServiceInstancesCache.class);
 
     private final ConcurrentMap<String, List<ServiceInstance>> serviceInstancesCache;
 
@@ -85,7 +83,7 @@ public class ServiceInstancesCache {
                 .map(KeyValue::getValue)
                 .map(etcdClientAdapter::deserializeValue)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+                .collect(toList());
     }
 
     private void watchService(String servicePath, String serviceId) {
@@ -104,7 +102,7 @@ public class ServiceInstancesCache {
         @Override
         public void onNext(WatchResponse response) {
             response.getEvents().forEach(event -> {
-                logger.info("WatchEvent : " + event);
+                logger.info("WatchEvent: {}", event);
                 WatchEvent.EventType eventType = event.getEventType();
                 switch (eventType) {
                     case PUT:
@@ -114,7 +112,7 @@ public class ServiceInstancesCache {
                         deleteServiceInstance(event, serviceId);
                         break;
                     default:
-                        logger.warn("Unknown Event Type : " + eventType);
+                        logger.warn("Unknown Event Type: {}", eventType);
                         break;
                 }
             });
@@ -122,7 +120,7 @@ public class ServiceInstancesCache {
 
         @Override
         public void onError(Throwable throwable) {
-
+            logger.error("Error occurred while watching the service instances", throwable);
         }
 
         @Override
@@ -144,21 +142,18 @@ public class ServiceInstancesCache {
                 } else { // Update
                     int index = -1;
                     int size = serviceInstances.size();
-                    if (size > 0) {
-                        serviceInstances.add(serviceInstance);
-                        for (int i = 0; i < size; i++) {
-                            ServiceInstance previousServiceInstance = serviceInstances.get(i);
-                            if (instanceId.equals(previousServiceInstance.getInstanceId())) {
-                                index = i;
-                                break;
-                            }
-                        }
-                        if (index > -1) {
-                            serviceInstances.set(index, serviceInstance);
-                            return;
+                    for (int i = 0; i < size; i++) {
+                        ServiceInstance previousServiceInstance = serviceInstances.get(i);
+                        if (instanceId.equals(previousServiceInstance.getInstanceId())) {
+                            index = i;
+                            break;
                         }
                     }
-                    serviceInstances.add(serviceInstance);
+                    if (index > -1) {
+                        serviceInstances.set(index, serviceInstance);
+                    } else {
+                        serviceInstances.add(serviceInstance);
+                    }
                 }
             }
 
@@ -169,7 +164,7 @@ public class ServiceInstancesCache {
             String instanceId = buildInstanceId(rootPath, serviceId, currentKeyValue.getKey().toString());
             synchronized (this) { // TODO: Optimization Lock
                 List<ServiceInstance> serviceInstances = serviceInstancesCache.get(serviceId);
-                if (!CollectionUtils.isEmpty(serviceInstances)) {
+                if (!isEmpty(serviceInstances)) {
                     Iterator<ServiceInstance> iterator = serviceInstances.iterator();
                     while (iterator.hasNext()) {
                         ServiceInstance serviceInstance = iterator.next();

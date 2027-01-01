@@ -54,7 +54,6 @@ public class EtcdDiscoveryAutoConfigurationTest {
     public void test() throws InterruptedException {
         assertNotNull(etcdDiscoveryClient.getServices());
         etcdDiscoveryClient.getServices().forEach(etcdDiscoveryClient::getInstances);
-        etcdDiscoveryClient.getServices().forEach(etcdDiscoveryClient::getInstances);
         Thread.sleep(1000 * 1000L);
     }
 }

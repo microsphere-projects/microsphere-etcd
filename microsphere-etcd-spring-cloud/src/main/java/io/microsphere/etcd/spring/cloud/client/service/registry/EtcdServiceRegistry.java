@@ -20,18 +20,13 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.etcd.jetcd.ByteSequence;
 import io.etcd.jetcd.KV;
-import io.etcd.jetcd.kv.DeleteResponse;
-import io.etcd.jetcd.kv.PutResponse;
 import io.microsphere.spring.cloud.client.service.registry.DefaultRegistration;
-import org.slf4j.Logger;
 import org.springframework.cloud.client.serviceregistry.ServiceRegistry;
 
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 import static io.microsphere.etcd.spring.cloud.client.util.KVClientUtils.buildServiceInstancePath;
 import static io.microsphere.etcd.spring.cloud.client.util.KVClientUtils.toByteSequence;
-import static org.slf4j.LoggerFactory.getLogger;
 
 /**
  * Spring Cloud {@link ServiceRegistry} for etcd
@@ -42,8 +37,6 @@ import static org.slf4j.LoggerFactory.getLogger;
  * @since 1.0.0
  */
 public class EtcdServiceRegistry implements ServiceRegistry<DefaultRegistration> {
-
-    private static final Logger logger = getLogger(EtcdServiceRegistry.class);
 
     private static final String STATUS_METADATA_KEY = "status";
 
@@ -59,7 +52,7 @@ public class EtcdServiceRegistry implements ServiceRegistry<DefaultRegistration>
     @Override
     public void register(DefaultRegistration registration) {
         String path = resolvePath(registration);
-        String json = deserialize(registration);
+        String json = serialize(registration);
         put(path, json);
     }
 
@@ -71,7 +64,6 @@ public class EtcdServiceRegistry implements ServiceRegistry<DefaultRegistration>
 
     @Override
     public void close() {
-        // TODO
         kv.close();
     }
 
@@ -95,7 +87,7 @@ public class EtcdServiceRegistry implements ServiceRegistry<DefaultRegistration>
         return buildServiceInstancePath(rootPath, serviceId, instanceId);
     }
 
-    private String deserialize(DefaultRegistration registration) {
+    private String serialize(DefaultRegistration registration) {
         String json = null;
         try {
             json = objectMapper.writeValueAsString(registration);
@@ -108,12 +100,12 @@ public class EtcdServiceRegistry implements ServiceRegistry<DefaultRegistration>
     private void put(String path, String json) {
         ByteSequence key = toByteSequence(path);
         ByteSequence value = toByteSequence(json);
-        CompletableFuture<PutResponse> putResponse = kv.put(key, value);
+        kv.put(key, value);
     }
 
     private void delete(String path) {
         ByteSequence key = toByteSequence(path);
-        CompletableFuture<DeleteResponse> deleteResponse = kv.delete(key);
+        kv.delete(key);
     }
 
 }

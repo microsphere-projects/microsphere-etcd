@@ -26,6 +26,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cloud.client.ConditionalOnBlockingDiscoveryEnabled;
 import org.springframework.cloud.client.ConditionalOnDiscoveryEnabled;
+import org.springframework.cloud.client.ConditionalOnReactiveDiscoveryEnabled;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -52,7 +53,6 @@ public class EtcdDiscoveryAutoConfiguration {
         return clientBuilder.build();
     }
 
-
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnDiscoveryEnabled
     @ConditionalOnBlockingDiscoveryEnabled
@@ -60,24 +60,22 @@ public class EtcdDiscoveryAutoConfiguration {
 
         @ConditionalOnMissingBean
         @Bean
-        public EtcdDiscoveryClient etcdDiscoveryClient(Client client, EtcdClientProperties etcdClientProperties
-                , ObjectMapper objectMapper) {
+        public EtcdDiscoveryClient etcdDiscoveryClient(Client client, EtcdClientProperties etcdClientProperties,
+                                                      ObjectMapper objectMapper) {
             return new EtcdDiscoveryClient(client, etcdClientProperties, objectMapper);
         }
     }
 
-
-
-
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnDiscoveryEnabled
-    @ConditionalOnBlockingDiscoveryEnabled
+    @ConditionalOnReactiveDiscoveryEnabled
     protected static class EtcdReactiveDiscoveryClientConfiguration {
 
         @ConditionalOnMissingBean
         @Bean
-        public EtcdReactiveDiscoveryClient etcdDiscoveryClient(Client client, EtcdClientProperties etcdClientProperties
-                , ObjectMapper objectMapper) {
+        public EtcdReactiveDiscoveryClient etcdReactiveDiscoveryClient(Client client,
+                                                                      EtcdClientProperties etcdClientProperties,
+                                                                      ObjectMapper objectMapper) {
             return new EtcdReactiveDiscoveryClient(client, etcdClientProperties, objectMapper);
         }
     }

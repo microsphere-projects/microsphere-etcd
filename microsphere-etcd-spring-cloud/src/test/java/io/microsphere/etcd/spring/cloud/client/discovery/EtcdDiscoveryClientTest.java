@@ -26,12 +26,12 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * EtcdDiscoveryClient
+ * {@link EtcdDiscoveryClient} Test
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @since 1.0.0
@@ -73,10 +73,6 @@ public class EtcdDiscoveryClientTest {
     @Test
     public void testGetInstances() throws InterruptedException {
         List<String> services = discoveryClient.getServices();
-        services.stream().map(discoveryClient::getInstances)
-                .forEach(instances -> {
-                    assertNotNull(instances);
-                });
         services.stream().map(discoveryClient::getInstances)
                 .forEach(instances -> {
                     assertNotNull(instances);

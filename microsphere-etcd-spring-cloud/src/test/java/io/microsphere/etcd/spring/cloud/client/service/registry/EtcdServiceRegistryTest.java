@@ -21,7 +21,6 @@ import io.etcd.jetcd.Client;
 import io.microsphere.spring.cloud.client.service.registry.DefaultRegistration;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
@@ -31,7 +30,7 @@ import java.util.UUID;
  * {@link EtcdServiceRegistry} Test
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
- * @since EtcdServiceRegistry
+ * @since 1.0.0
  */
 public class EtcdServiceRegistryTest {
 
@@ -70,8 +69,4 @@ public class EtcdServiceRegistryTest {
         registry.deregister(registration);
         Thread.sleep(3000L);
     }
-
-
-
-
 }

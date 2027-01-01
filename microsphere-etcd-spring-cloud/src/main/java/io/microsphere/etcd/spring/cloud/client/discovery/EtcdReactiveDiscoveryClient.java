@@ -55,7 +55,7 @@ public class EtcdReactiveDiscoveryClient implements ReactiveDiscoveryClient, Dis
 
     @Override
     public String description() {
-        return "Spring Cloud DiscoveryClient for etcd";
+        return "Spring Cloud ReactiveDiscoveryClient for etcd";
     }
 
     @Override
@@ -76,7 +76,6 @@ public class EtcdReactiveDiscoveryClient implements ReactiveDiscoveryClient, Dis
                 .map(path -> resolveServiceId(path, rootPath))
                 .distinct();
     }
-
 
     @Override
     public void probe() {

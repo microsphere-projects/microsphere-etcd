@@ -25,15 +25,17 @@ import io.etcd.jetcd.Watch;
 import io.etcd.jetcd.kv.GetResponse;
 import io.etcd.jetcd.options.GetOption;
 import io.etcd.jetcd.options.WatchOption;
+import org.slf4j.Logger;
 import org.springframework.cloud.client.DefaultServiceInstance;
 
 import java.io.Closeable;
 import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 import static java.util.Collections.emptyList;
+import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.slf4j.LoggerFactory.getLogger;
 
 /**
  * Adapter {@link Client} for etcd
@@ -43,6 +45,8 @@ import static java.util.Collections.emptyList;
  * @since 1.0.0
  */
 public class EtcdClientAdapter implements Closeable {
+
+    private static final Logger logger = getLogger(EtcdClientAdapter.class);
 
     private final KV kv;
 
@@ -63,9 +67,10 @@ public class EtcdClientAdapter implements Closeable {
         CompletableFuture<GetResponse> getResponseFuture = kv.get(key, builder.build());
         List<KeyValue> keyValues = emptyList();
         try {
-            GetResponse response = getResponseFuture.get(1, TimeUnit.SECONDS);
+            GetResponse response = getResponseFuture.get(1, SECONDS);
             keyValues = response.getKvs();
         } catch (Throwable e) {
+            logger.warn("Failed to get the key values with key '{}'", key, e);
         }
         return keyValues;
     }
@@ -77,7 +82,7 @@ public class EtcdClientAdapter implements Closeable {
             // FIXME Bug on Jackson
             serviceInstance = objectMapper.readValue(content, DefaultServiceInstance.class);
         } catch (IOException e) {
-            e.printStackTrace();
+            logger.warn("Failed to deserialize the service instance from '{}'", value, e);
         }
         return serviceInstance;
     }

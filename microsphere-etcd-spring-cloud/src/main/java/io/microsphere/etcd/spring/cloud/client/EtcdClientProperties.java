@@ -18,13 +18,12 @@ package io.microsphere.etcd.spring.cloud.client;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import java.util.Collections;
 import java.util.Set;
 
 import static java.util.Collections.singleton;
 
 /**
- * Spring Boot {@link ConfigurationProperties @ConfigurationProperties} for etcd Client
+ * Spring Boot {@link ConfigurationProperties} for etcd Client
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
  * @see ConfigurationProperties

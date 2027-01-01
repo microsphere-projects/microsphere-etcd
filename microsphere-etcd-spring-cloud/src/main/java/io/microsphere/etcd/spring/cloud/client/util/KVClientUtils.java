@@ -18,11 +18,11 @@ package io.microsphere.etcd.spring.cloud.client.util;
 
 import io.etcd.jetcd.ByteSequence;
 import io.etcd.jetcd.KV;
-import io.microsphere.util.StringUtils;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 
+import static io.microsphere.util.StringUtils.substringAfter;
 import static io.microsphere.util.StringUtils.substringBetween;
 
 /**
@@ -50,7 +50,7 @@ public class KVClientUtils {
 
     public static String buildInstanceId(String rootPath, String serviceId, String serviceInstancePath) {
         String servicePath = buildServicePath(rootPath, serviceId);
-        return StringUtils.substringAfter(serviceInstancePath, servicePath);
+        return substringAfter(serviceInstancePath, servicePath);
     }
 
     public static String resolveServiceId(String serviceInstancePath, String rootPath) {
